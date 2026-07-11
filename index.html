@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>GGezy — маркетплейс игровых ключей, аккаунтов и пополнения Steam</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0a0a14;
+            --surface: #12122a;
+            --border: #252545;
+            --text: #e8e8f0;
+            --text-secondary: #9090b0;
+            --accent: #4f8aff;
+            --accent-hover: #3a6fd4;
+            --green: #2ecc71;
+            --red: #e74c3c;
+            --ton: #0088cc;
+            --orange: #f59e0b;
+            --purple: #a855f7;
+            --radius: 12px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; overflow-x: hidden; position: relative; }
+        .stars-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .star { position: absolute; color: #fff; opacity: 0.7; animation: fall linear infinite; font-size: 1rem; }
+        @keyframes fall { 0% { transform: translateY(-100px) rotate(0deg); opacity: 0.9; } 100% { transform: translateY(110vh) rotate(360deg); opacity: 0.2; } }
+        .app { max-width: 1340px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+        .header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: rgba(10, 10, 20, 0.8); backdrop-filter: blur(14px); z-index: 50; border-radius: 0 0 14px 14px; }
+        .logo { font-size: 1.8rem; font-weight: 800; display: flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #4f8aff, #00d4ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .nav { display: flex; gap: 6px; flex-wrap: wrap; }
+        .nav-btn { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); padding: 8px 18px; border-radius: 20px; font-weight: 500; font-size: 0.9rem; cursor: pointer; transition: 0.2s; }
+        .nav-btn.active, .nav-btn:hover { background: var(--surface); border-color: #4f8aff; color: white; }
+        .user-area { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .balance-badge { background: rgba(0, 136, 204, 0.15); border: 1px solid var(--ton); padding: 8px 16px; border-radius: 20px; font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 6px; color: var(--ton); }
+        .btn { padding: 10px 20px; border-radius: 20px; font-weight: 600; font-size: 0.9rem; cursor: pointer; border: none; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+        .btn-primary { background: var(--accent); border-color: var(--accent); color: white; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+        .btn-ton { background: var(--ton); border-color: var(--ton); color: white; }
+        .btn-danger { background: transparent; border: 1px solid var(--red); color: var(--red); }
+        .btn-rub { background: #555; border-color: #555; color: #aaa; cursor: not-allowed; }
+        .btn-purple { background: var(--purple); border-color: var(--purple); color: white; }
+        .main-content { display: flex; gap: 24px; margin-top: 24px; padding-bottom: 60px; }
+        .sidebar { width: 280px; flex-shrink: 0; }
+        .products-area { flex: 1; min-width: 0; }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+        .card h3 { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary); margin-bottom: 14px; }
+        .filter-btn { display: block; width: 100%; text-align: left; background: none; border: none; color: var(--text-secondary); padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; margin-bottom: 2px; transition: 0.15s; }
+        .filter-btn.active, .filter-btn:hover { background: #1e1e38; color: white; }
+        .search-box { display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; margin-bottom: 20px; }
+        .search-box input { flex: 1; background: transparent; border: none; padding: 12px 16px; color: white; font-size: 0.95rem; outline: none; }
+        .search-box button { background: var(--accent); border: none; color: white; padding: 0 20px; cursor: pointer; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+        .product-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: 0.2s; display: flex; flex-direction: column; position: relative; }
+        .product-card:hover { border-color: #4f8aff; transform: translateY(-2px); }
+        .product-img { width: 100%; height: 140px; object-fit: cover; background: #1a1a30; background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+        .product-info { padding: 16px; display: flex; flex-direction: column; flex: 1; }
+        .product-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
+        .product-desc { color: var(--text-secondary); font-size: 0.8rem; margin-bottom: 12px; }
+        .product-price { font-weight: 700; font-size: 1.2rem; color: var(--ton); margin-bottom: 4px; }
+        .product-old-price { text-decoration: line-through; color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 8px; }
+        .product-actions { display: flex; gap: 8px; margin-top: auto; }
+        .product-actions .btn { flex: 1; justify-content: center; padding: 8px; font-size: 0.8rem; }
+        .product-seller { font-size: 0.75rem; color: var(--text-secondary); margin-top: 8px; }
+        .discount-badge { position: absolute; top: 10px; right: 10px; background: var(--red); color: white; padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; z-index: 2; }
+        .sale-banner { background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; text-align: center; padding: 14px; border-radius: var(--radius); margin-bottom: 20px; font-weight: 700; font-size: 1rem; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+        .sale-banner i { font-size: 1.2rem; }
+        .steam-topup-block { background: linear-gradient(135deg, #1a1a30, #16213e); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 200; backdrop-filter: blur(6px); }
+        .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; max-width: 550px; width: 90%; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7); max-height: 85vh; overflow-y: auto; }
+        .modal h2 { font-size: 1.3rem; margin-bottom: 20px; }
+        .input { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 12px 14px; border-radius: 8px; font-size: 0.95rem; margin-bottom: 12px; }
+        .input:focus { outline: none; border-color: var(--accent); }
+        textarea.input { resize: vertical; min-height: 80px; }
+        select.input { appearance: none; cursor: pointer; }
+        .hidden { display: none !important; }
+        .text-secondary { color: var(--text-secondary); font-size: 0.85rem; }
+        .ton-address { background: var(--bg); padding: 12px; border-radius: 8px; font-family: monospace; font-size: 0.8rem; color: var(--ton); word-break: break-all; margin: 12px 0; border: 1px solid var(--border); }
+        .rub-warning { background: rgba(231, 76, 60, 0.1); border: 1px solid var(--red); color: var(--red); padding: 8px 12px; border-radius: 8px; font-size: 0.8rem; margin-top: 10px; display: flex; align-items: center; gap: 8px; }
+        .support-btn { position: fixed; bottom: 24px; right: 24px; background: var(--accent); color: white; border: none; border-radius: 50%; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 8px 24px rgba(79, 138, 255, 0.4); z-index: 150; transition: 0.2s; font-size: 1.4rem; }
+        .support-btn:hover { transform: scale(1.1); }
+        .instruction-box { background: rgba(79, 138, 255, 0.1); border: 1px solid var(--accent); border-radius: 8px; padding: 12px; margin: 12px 0; font-size: 0.8rem; }
+        .admin-badge { background: rgba(255, 165, 0, 0.2); border: 1px solid orange; color: orange; padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; }
+        .deposit-item { background: var(--bg); padding: 12px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .support-item { background: var(--bg); padding: 12px; border-radius: 8px; margin-bottom: 8px; }
+        .badge { padding: 3px 8px; border-radius: 10px; font-size: 0.7rem; font-weight: 600; }
+        .badge-key { background: rgba(79, 138, 255, 0.2); color: var(--accent); }
+        .badge-account { background: rgba(168, 85, 247, 0.2); color: var(--purple); }
+        .badge-steam { background: rgba(46, 204, 113, 0.2); color: var(--green); }
+        .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+        .tab { padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: 500; font-size: 0.9rem; border: 1px solid var(--border); background: transparent; color: var(--text-secondary); transition: 0.2s; }
+        .tab.active { background: var(--accent); border-color: var(--accent); color: white; }
+        @media (max-width: 800px) { .main-content { flex-direction: column; } .sidebar { width: 100%; } }
+    </style>
+</head>
+<body>
+    <div class="stars-container" id="starsContainer"></div>
+    <div class="app">
+        <header class="header">
+            <div class="logo">✨ GGezy</div>
+            <div class="nav">
+                <button class="nav-btn active" onclick="navigate('market')">Магазин</button>
+                <button class="nav-btn" onclick="navigate('playerMarket')">Рынок игроков</button>
+                <button class="nav-btn" onclick="navigate('cart')">Корзина <span id="cartCount">0</span></button>
+                <button class="nav-btn" onclick="navigate('swaps')">Обмены</button>
+                <button class="nav-btn" onclick="navigate('profile')">Профиль</button>
+                <button class="nav-btn hidden" id="adminNavBtn" onclick="navigate('admin')">Админ</button>
+            </div>
+            <div class="user-area">
+                <span id="adminBadge" class="admin-badge hidden">ADMIN</span>
+                <div class="balance-badge"><i class="fas fa-coins"></i> <span id="balanceAmount">0 TON</span></div>
+                <button id="authBtn" class="btn btn-outline" onclick="openAuthModal()">Войти</button>
+                <button id="logoutBtn" class="btn btn-outline hidden" onclick="logout()">Выйти</button>
+            </div>
+        </header>
+        <div class="main-content" id="pageContent"></div>
+    </div>
+
+    <button class="support-btn" onclick="openSupportChat()" title="Техподдержка"><i class="fas fa-headset"></i></button>
+
+    <div id="authModal" class="modal-overlay hidden">
+        <div class="modal"><h2>Вход / Регистрация</h2><input class="input" type="text" id="authLogin" placeholder="Логин"><input class="input" type="password" id="authPassword" placeholder="Пароль"><div style="display:flex;gap:10px;margin-top:8px;"><button class="btn btn-primary" onclick="login()">Войти</button><button class="btn btn-outline" onclick="register()">Регистрация</button><button class="btn btn-outline" onclick="closeAuthModal()">Отмена</button></div></div>
+    </div>
+    <div id="steamModal" class="modal-overlay hidden">
+        <div class="modal"><h2><i class="fab fa-steam"></i> Пополнение Steam</h2><input class="input" type="text" id="steamLoginInput" placeholder="Логин Steam"><input class="input" type="number" id="steamAmountInput" placeholder="Сумма (₽)" min="100"><p class="text-secondary">Оплата через TON (1 ₽ ≈ 0.015 TON) <span style="color:var(--red);">-15%</span></p><button class="btn btn-primary" onclick="submitSteamTopup()">Пополнить</button><button class="btn btn-outline" onclick="closeSteamModal()" style="margin-top:8px;">Отмена</button></div>
+    </div>
+    <div id="depositModal" class="modal-overlay hidden">
+        <div class="modal"><h2>Пополнение TON</h2><div class="ton-address">UQAK77_5pQGYaz7KVHCzFEpNmzhEYPChTfBetr18Aj6vqo7I</div><input class="input" type="number" id="depositTonAmount" placeholder="Сумма TON"><input class="input" type="text" id="depositTxHash" placeholder="Хеш транзакции"><div class="instruction-box"><strong>Где найти хеш?</strong><ol><li>Откройте TON-кошелёк</li><li>История → перевод</li><li>Скопируйте Transaction Hash</li></ol></div><button class="btn btn-primary" onclick="verifyTonDeposit()">Проверить</button><button class="btn btn-outline" onclick="closeDepositModal()" style="margin-top:8px;">Отмена</button><div id="depositStatus" class="text-secondary" style="margin-top:12px;"></div></div>
+    </div>
+    <div id="supportModal" class="modal-overlay hidden">
+        <div class="modal"><h2>Техподдержка</h2><input class="input" type="text" id="supportName" placeholder="Ваше имя"><textarea class="input" id="supportMessage" placeholder="Опишите проблему..." rows="4"></textarea><button class="btn btn-primary" onclick="sendSupportMessage()">Отправить</button><button class="btn btn-outline" onclick="closeSupportModal()" style="margin-top:8px;">Закрыть</button><div id="supportAnswer" class="text-secondary" style="margin-top:12px;"></div></div>
+    </div>
+    <div id="sellModal" class="modal-overlay hidden">
+        <div class="modal"><h2>Выставить товар на продажу</h2><select class="input" id="sellType"><option value="key">Ключ игры</option><option value="account">Аккаунт</option><option value="steam">Пополнение Steam</option></select><input class="input" type="text" id="sellTitle" placeholder="Название"><textarea class="input" id="sellDesc" placeholder="Описание"></textarea><input class="input" type="number" id="sellPrice" placeholder="Цена в TON" step="0.1"><button class="btn btn-primary" onclick="createListing()">Выставить</button><button class="btn btn-outline" onclick="closeSellModal()" style="margin-top:8px;">Отмена</button></div>
+    </div>
+
+    <script>
+        (function() { const c = document.getElementById('starsContainer'); for (let i = 0; i < 50; i++) { const s = document.createElement('div'); s.classList.add('star'); s.innerHTML = ['✦', '✧', '⋆', '·'][Math.floor(Math.random() * 4)]; s.style.left = Math.random() * 100 + '%'; s.style.animationDuration = (Math.random() * 5 + 4) + 's'; s.style.animationDelay = Math.random() * 6 + 's'; s.style.fontSize = (Math.random() * 1.2 + 0.6) + 'rem'; c.appendChild(s); } })();
+
+        const TON_WALLET = 'UQAK77_5pQGYaz7KVHCzFEpNmzhEYPChTfBetr18Aj6vqo7I';
+        const STEAM_RATE = 0.015;
+        const DISCOUNT = 0.15;
+
+        const defaultProducts = [
+            { id: 1, type: 'key', title: 'Counter-Strike 2', desc: 'Prime статус · Steam', price: 14.5, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/730/header.jpg', seller: 'GGezy' },
+            { id: 2, type: 'key', title: 'Elden Ring', desc: 'Steam ключ · СНГ', price: 48.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg', seller: 'GGezy' },
+            { id: 3, type: 'key', title: 'Cyberpunk 2077', desc: 'GOG ключ · РФ', price: 24.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1091500/header.jpg', seller: 'GGezy' },
+            { id: 4, type: 'key', title: 'Baldur\'s Gate 3', desc: 'Steam · РФ', price: 39.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1086940/header.jpg', seller: 'GGezy' },
+            { id: 5, type: 'key', title: 'Red Dead Redemption 2', desc: 'Rockstar · СНГ', price: 29.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1174180/header.jpg', seller: 'GGezy' },
+            { id: 6, type: 'key', title: 'The Last of Us Part I', desc: 'Steam · WW', price: 44.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1888930/header.jpg', seller: 'GGezy' },
+            { id: 7, type: 'key', title: 'The Last of Us Part II', desc: 'PSN ключ · WW', price: 49.0, img: 'https://image.api.playstation.com/vulcan/ap/rnd/202405/2010/8a5e5c5b5c5b5c5b5c5b5c5b.jpg', seller: 'GGezy' },
+            { id: 8, type: 'key', title: 'God of War Ragnarök', desc: 'Steam · WW', price: 46.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2322010/header.jpg', seller: 'GGezy' },
+            { id: 9, type: 'key', title: 'Spider-Man 2', desc: 'Steam · WW', price: 52.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2651210/header.jpg', seller: 'GGezy' },
+            { id: 10, type: 'key', title: 'Horizon Forbidden West', desc: 'Steam · WW', price: 42.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2420110/header.jpg', seller: 'GGezy' },
+            { id: 11, type: 'key', title: 'Ghost of Tsushima', desc: 'Steam · WW', price: 46.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2215430/header.jpg', seller: 'GGezy' },
+            { id: 12, type: 'key', title: 'Hogwarts Legacy', desc: 'Steam · WW', price: 36.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/990080/header.jpg', seller: 'GGezy' },
+            { id: 13, type: 'key', title: 'Rust', desc: 'Steam · СНГ', price: 21.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/252490/header.jpg', seller: 'GGezy' },
+            { id: 14, type: 'key', title: 'GTA V Premium', desc: 'Rockstar · СНГ', price: 16.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/271590/header.jpg', seller: 'GGezy' },
+            { id: 15, type: 'key', title: 'The Witcher 3: Wild Hunt', desc: 'GOTY · Steam', price: 9.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/292030/header.jpg', seller: 'GGezy' },
+            { id: 16, type: 'key', title: 'Doom Eternal', desc: 'Steam · СНГ', price: 18.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/782330/header.jpg', seller: 'GGezy' },
+            { id: 17, type: 'key', title: 'Sekiro: Shadows Die Twice', desc: 'Steam · WW', price: 32.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/814380/header.jpg', seller: 'GGezy' },
+            { id: 18, type: 'key', title: 'Dark Souls III', desc: 'Steam · WW', price: 22.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/374320/header.jpg', seller: 'GGezy' },
+            { id: 19, type: 'key', title: 'Resident Evil 4 Remake', desc: 'Steam · СНГ', price: 34.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2050650/header.jpg', seller: 'GGezy' },
+            { id: 20, type: 'key', title: 'Starfield', desc: 'Steam · WW', price: 52.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1716740/header.jpg', seller: 'GGezy' },
+            { id: 21, type: 'key', title: 'Atomic Heart', desc: 'Steam · СНГ', price: 30.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/668580/header.jpg', seller: 'GGezy' },
+            { id: 22, type: 'key', title: 'Dead Space Remake', desc: 'Steam · СНГ', price: 35.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1693980/header.jpg', seller: 'GGezy' },
+            { id: 23, type: 'key', title: 'Uncharted: Legacy of Thieves', desc: 'Steam · СНГ', price: 29.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1659420/header.jpg', seller: 'GGezy' },
+            { id: 24, type: 'key', title: 'Returnal', desc: 'Steam · WW', price: 37.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1649240/header.jpg', seller: 'GGezy' },
+            { id: 25, type: 'key', title: 'Days Gone', desc: 'Steam · СНГ', price: 20.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1259420/header.jpg', seller: 'GGezy' },
+            { id: 26, type: 'key', title: 'Death Stranding', desc: 'Steam · WW', price: 22.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1850570/header.jpg', seller: 'GGezy' },
+            { id: 27, type: 'key', title: 'Metro Exodus', desc: 'Steam · СНГ', price: 14.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/412020/header.jpg', seller: 'GGezy' },
+            { id: 28, type: 'key', title: 'Control Ultimate Edition', desc: 'Steam · WW', price: 17.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/870780/header.jpg', seller: 'GGezy' },
+            { id: 29, type: 'key', title: 'Borderlands 3', desc: 'Steam · СНГ', price: 16.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/397540/header.jpg', seller: 'GGezy' },
+            { id: 30, type: 'key', title: 'Forza Horizon 5', desc: 'Steam · WW', price: 38.0, img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1551360/header.jpg', seller: 'GGezy' },
+        ];
+
+        const US = 'ggezy_users'; const CU = 'ggezy_current'; const PR = 'ggezy_products'; const CA = 'ggezy_carts'; const HI = 'ggezy_history'; const PD = 'ggezy_pending_deposits'; const ST = 'ggezy_support_tickets'; const PL = 'ggezy_player_listings';
+
+        function init() {
+            if (!localStorage.getItem(US)) localStorage.setItem(US, JSON.stringify([{ login: 'admin', password: 'admin123', role: 'admin', balance: 150, cart: [] }]));
+            if (!localStorage.getItem(PR)) localStorage.setItem(PR, JSON.stringify(defaultProducts));
+            if (!localStorage.getItem(CA)) localStorage.setItem(CA, JSON.stringify({}));
+            if (!localStorage.getItem(HI)) localStorage.setItem(HI, JSON.stringify({}));
+            if (!localStorage.getItem(PD)) localStorage.setItem(PD, JSON.stringify([]));
+            if (!localStorage.getItem(ST)) localStorage.setItem(ST, JSON.stringify([]));
+            if (!localStorage.getItem(PL)) localStorage.setItem(PL, JSON.stringify([]));
+        }
+        function g(k) { return JSON.parse(localStorage.getItem(k)); }
+        function s(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+        function getUser() { return g(CU); }
+        function setUser(u) { s(CU, u); }
+
+        function getDiscountedPrice(price) { return (price * (1 - DISCOUNT)).toFixed(1); }
+        function getOldPriceDisplay(price) { return price.toFixed(1) + ' TON'; }
+
+        let page = 'market'; let filter = 'all'; let query = ''; let playerTab = 'all';
+        init();
+
+        function login() { const l = document.getElementById('authLogin').value.trim(); const p = document.getElementById('authPassword').value.trim(); if (!l || !p) return alert('Введите'); const users = g(US); const u = users.find(x => x.login === l && x.password === p); if (!u) return alert('Неверно'); setUser({ ...u }); closeAuthModal(); updateUI(); navigate('market'); }
+        function register() { const l = document.getElementById('authLogin').value.trim(); const p = document.getElementById('authPassword').value.trim(); if (!l || !p) return alert('Введите'); const users = g(US); if (users.find(x => x.login === l)) return alert('Есть такой'); const u = { login: l, password: p, role: 'user', balance: 0, cart: [] }; users.push(u); s(US, users); setUser({ ...u }); const carts = g(CA); carts[l] = []; s(CA, carts); const hist = g(HI); hist[l] = []; s(HI, hist); closeAuthModal(); updateUI(); navigate('market'); alert('Успешно!'); }
+        function logout() { setUser(null); updateUI(); navigate('market'); }
+        function openAuthModal() { document.getElementById('authModal').classList.remove('hidden'); }
+        function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
+        function openSteamModal() { document.getElementById('steamModal').classList.remove('hidden'); }
+        function closeSteamModal() { document.getElementById('steamModal').classList.add('hidden'); }
+        function openDepositModal() { document.getElementById('depositModal').classList.remove('hidden'); }
+        function closeDepositModal() { document.getElementById('depositModal').classList.add('hidden'); }
+        function openSupportChat() { document.getElementById('supportModal').classList.remove('hidden'); }
+        function closeSupportModal() { document.getElementById('supportModal').classList.add('hidden'); }
+        function openSellModal() { const u = getUser(); if (!u) return alert('Войдите!'); document.getElementById('sellModal').classList.remove('hidden'); }
+        function closeSellModal() { document.getElementById('sellModal').classList.add('hidden'); }
+
+        function navigate(p) { page = p; document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active')); const btn = document.querySelector(`.nav-btn[onclick="navigate('${p}')"]`); if (btn) btn.classList.add('active'); render(); }
+        function updateUI() { const u = getUser(); document.getElementById('authBtn').classList.toggle('hidden', !!u); document.getElementById('logoutBtn').classList.toggle('hidden', !u); document.getElementById('adminNavBtn').classList.toggle('hidden', !u || u.role !== 'admin'); document.getElementById('adminBadge').classList.toggle('hidden', !u || u.role !== 'admin'); document.getElementById('balanceAmount').textContent = u ? u.balance.toFixed(1) + ' TON' : '0 TON'; document.getElementById('cartCount').textContent = u ? (g(CA)[u.login] || []).length : 0; }
+        function render() { const c = document.getElementById('pageContent'); if (page === 'market') renderMarket(c); else if (page === 'playerMarket') renderPlayerMarket(c); else if (page === 'cart') renderCart(c); else if (page === 'profile') renderProfile(c); else if (page === 'admin') renderAdmin(c); else if (page === 'swaps') renderSwaps(c); }
+
+        function getTypeBadge(type) { if (type === 'key') return '<span class="badge badge-key">Ключ</span>'; if (type === 'account') return '<span class="badge badge-account">Аккаунт</span>'; if (type === 'steam') return '<span class="badge badge-steam">Steam</span>'; return ''; }
+
+        function renderSwaps(c) { c.innerHTML = `<div class="products-area"><div class="card" style="text-align:center;padding:40px;"><i class="fas fa-exchange-alt" style="font-size:3rem;color:var(--accent);margin-bottom:20px;"></i><h2 style="margin-bottom:16px;">Обмен аккаунтами Steam</h2><p class="text-secondary" style="margin-bottom:24px;">Для обмена свяжитесь с техподдержкой в Telegram.</p><a href="https://t.me/GGezyHelp" target="_blank" class="btn btn-primary" style="font-size:1rem;padding:14px 28px;"><i class="fab fa-telegram-plane"></i> @GGezyHelp</a></div></div>`; }
+
+        function renderMarket(c) {
+            const products = g(PR); let f = filter === 'all' ? products : products.filter(p => p.type === filter);
+            if (query) f = f.filter(p => p.title.toLowerCase().includes(query.toLowerCase()));
+            c.innerHTML = `<div class="sidebar"><div class="card"><h3>Категории</h3><button class="filter-btn ${filter==='all'?'active':''}" onclick="setFilter('all')">Все</button><button class="filter-btn ${filter==='key'?'active':''}" onclick="setFilter('key')">Ключи</button><button class="filter-btn ${filter==='account'?'active':''}" onclick="setFilter('account')">Аккаунты</button></div><div class="card"><h3>Пополнение TON</h3><div class="ton-address">${TON_WALLET}</div><button class="btn btn-ton" onclick="openDepositModal()" style="width:100%;">Пополнить</button></div></div><div class="products-area"><div class="sale-banner"><i class="fas fa-tags"></i> 🔥 ТОТАЛЬНАЯ РАСПРОДАЖА! СКИДКА 15% НА ВСЁ! <i class="fas fa-tags"></i></div><div class="steam-topup-block"><h3><i class="fab fa-steam"></i> Пополнение Steam <span style="color:var(--red);">-15%</span></h3><p class="text-secondary" style="flex:1;">Любая сумма</p><button class="btn btn-primary" onclick="openSteamModal()">Пополнить</button></div><div class="rub-warning"><i class="fas fa-exclamation-triangle"></i> Рубли временно недоступны. Используйте TON.</div><div class="search-box"><input id="searchInput" placeholder="Поиск игр..." value="${query}"><button onclick="performSearch()"><i class="fas fa-search"></i></button></div><div class="grid">${f.map(p => `<div class="product-card"><div class="discount-badge">-15%</div><div class="product-img" style="background-image:url('${p.img || ''}')">${!p.img ? (p.type==='account'?'👤':'🎮') : ''}</div><div class="product-info"><div class="product-title">${p.title}</div><div class="product-desc">${p.desc} ${getTypeBadge(p.type)}</div><div class="product-old-price">${getOldPriceDisplay(p.price)}</div><div class="product-price">${getDiscountedPrice(p.price)} TON</div><div class="product-actions"><button class="btn btn-ton" onclick="addToCart(${p.id})">Купить</button></div><div class="product-seller">Продавец: ${p.seller || 'GGezy'}</div></div></div>`).join('')}</div></div>`;
+            document.getElementById('searchInput')?.addEventListener('keypress', e => { if (e.key === 'Enter') performSearch(); });
+        }
+
+        function renderPlayerMarket(c) {
+            const listings = g(PL); const u = getUser();
+            let f = playerTab === 'all' ? listings : listings.filter(l => l.type === playerTab);
+            c.innerHTML = `<div class="products-area"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;"><h2>Рынок игроков</h2><button class="btn btn-purple" onclick="openSellModal()">Выставить товар</button></div><div class="sale-banner"><i class="fas fa-tags"></i> 🔥 СКИДКА 15% НА ВСЕ ТОВАРЫ! <i class="fas fa-tags"></i></div><div class="tabs"><span class="tab ${playerTab==='all'?'active':''}" onclick="setPlayerTab('all')">Все</span><span class="tab ${playerTab==='key'?'active':''}" onclick="setPlayerTab('key')">Ключи</span><span class="tab ${playerTab==='account'?'active':''}" onclick="setPlayerTab('account')">Аккаунты</span><span class="tab ${playerTab==='steam'?'active':''}" onclick="setPlayerTab('steam')">Steam</span></div><div class="grid">${f.length === 0 ? '<div class="card"><p class="text-secondary">Нет объявлений</p></div>' : f.map(l => `<div class="product-card"><div class="discount-badge">-15%</div><div class="product-img">${l.type==='account'?'👤':l.type==='steam'?'💳':'🎮'}</div><div class="product-info"><div class="product-title">${l.title}</div><div class="product-desc">${l.desc} ${getTypeBadge(l.type)}</div><div class="product-old-price">${getOldPriceDisplay(l.price)}</div><div class="product-price">${getDiscountedPrice(l.price)} TON</div><div class="product-seller">Продавец: ${l.seller}</div>${u && l.seller !== u.login ? `<button class="btn btn-ton" style="width:100%;margin-top:8px;" onclick="buyListing(${l.id})">Купить</button>` : ''}${u && l.seller === u.login ? `<button class="btn btn-danger" style="width:100%;margin-top:8px;" onclick="removeListing(${l.id})">Убрать</button>` : ''}</div></div>`).join('')}</div></div>`;
+        }
+
+        function setPlayerTab(t) { playerTab = t; render(); }
+        function setFilter(t) { filter = t; render(); }
+        function performSearch() { query = document.getElementById('searchInput')?.value || ''; render(); }
+
+        function createListing() { const u = getUser(); if (!u) return; const type = document.getElementById('sellType').value; const title = document.getElementById('sellTitle').value.trim(); const desc = document.getElementById('sellDesc').value.trim(); const price = parseFloat(document.getElementById('sellPrice').value); if (!title || !desc || !price) return alert('Заполните все поля'); const listings = g(PL); listings.push({ id: Date.now(), type, title, desc, price, seller: u.login, date: new Date().toLocaleString() }); s(PL, listings); closeSellModal(); alert('✅ Товар выставлен на рынок игроков!'); navigate('playerMarket'); }
+        function buyListing(id) { const u = getUser(); if (!u) return alert('Войдите!'); const listings = g(PL); const idx = listings.findIndex(l => l.id === id); if (idx === -1) return alert('Не найдено'); const listing = listings[idx]; if (listing.seller === u.login) return alert('Нельзя купить у себя'); const discountedPrice = parseFloat(getDiscountedPrice(listing.price)); if (u.balance < discountedPrice) return alert('Недостаточно TON'); const users = g(US); const buyerIdx = users.findIndex(x => x.login === u.login); const sellerIdx = users.findIndex(x => x.login === listing.seller); users[buyerIdx].balance -= discountedPrice; if (sellerIdx !== -1) users[sellerIdx].balance += discountedPrice; s(US, users); listings.splice(idx, 1); s(PL, listings); const hist = g(HI); if (!hist[u.login]) hist[u.login] = []; hist[u.login].push({ title: listing.title, price: discountedPrice, date: new Date().toLocaleString(), key: listing.type === 'key' ? 'STEAM-' + Math.random().toString(36).substring(2, 8).toUpperCase() : null, type: listing.type }); s(HI, hist); u.balance = users[buyerIdx].balance; setUser(u); updateUI(); alert('✅ Покупка совершена! Свяжитесь с продавцом ' + listing.seller + ' через техподдержку.'); render(); }
+        function removeListing(id) { const listings = g(PL); const filtered = listings.filter(l => l.id !== id); s(PL, filtered); alert('Объявление убрано'); render(); }
+
+        function addToCart(id) { const u = getUser(); if (!u) return alert('Войдите!'); const p = g(PR).find(x => x.id === id); if (!p) return; const carts = g(CA); if (!carts[u.login]) carts[u.login] = []; carts[u.login].push({ ...p, cartId: Date.now(), discountedPrice: parseFloat(getDiscountedPrice(p.price)) }); s(CA, carts); updateUI(); alert(p.title + ' в корзине (со скидкой 15%)'); }
+        function verifyTonDeposit() { const u = getUser(); if (!u) return; const am = parseFloat(document.getElementById('depositTonAmount').value); const tx = document.getElementById('depositTxHash').value.trim(); const div = document.getElementById('depositStatus'); if (!am || am < 1) { div.textContent = 'Минимум 1 TON'; return; } if (!tx || tx.length < 10) { div.textContent = 'Введите хеш'; return; } const pd = g(PD); pd.push({ user: u.login, amount: am, txHash: tx, date: new Date().toISOString(), confirmed: false, reviewed: false }); s(PD, pd); div.textContent = '⏳ Отправлено на проверку.'; }
+        function submitSteamTopup() { const u = getUser(); if (!u) return; const sl = document.getElementById('steamLoginInput').value.trim(); const ar = parseInt(document.getElementById('steamAmountInput').value); if (!sl || !ar || ar < 100) return alert('Заполните'); const ta = (ar * STEAM_RATE) * (1 - DISCOUNT); if (u.balance < ta) return alert('Недостаточно TON'); const users = g(US); const idx = users.findIndex(x => x.login === u.login); users[idx].balance -= ta; s(US, users); const hist = g(HI); if (!hist[u.login]) hist[u.login] = []; hist[u.login].push({ title: `Steam (${sl})`, price: ta, date: new Date().toLocaleString(), key: `${ar} ₽ (-15%)`, type: 'steam' }); s(HI, hist); u.balance = users[idx].balance; setUser(u); updateUI(); closeSteamModal(); alert(`✅ ${sl} пополнен на ${ar} ₽ со скидкой 15%`); }
+        function renderCart(c) { const u = getUser(); if (!u) { c.innerHTML = '<div class="card"><h3>Войдите</h3></div>'; return; } const cart = (g(CA)[u.login] || []); let t = 0; let h = `<div class="products-area"><h3>Корзина</h3><div class="sale-banner"><i class="fas fa-tags"></i> Скидка 15% уже применена ко всем товарам! <i class="fas fa-tags"></i></div>`; if (!cart.length) h += '<div class="card"><p>Пусто</p></div>'; else { h += '<div class="card">'; cart.forEach(i => { const dp = i.discountedPrice || parseFloat(getDiscountedPrice(i.price)); t += dp; h += `<div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);"><div><strong>${i.title}</strong><br><span style="text-decoration:line-through;color:var(--text-secondary);">${i.price} TON</span> → <span style="color:var(--green);">${dp} TON</span></div><div style="display:flex;gap:12px;align-items:center;"><button class="btn btn-danger" onclick="removeFromCart(${i.cartId})"><i class="fas fa-trash"></i></button></div></div>`; }); h += `<div style="display:flex;justify-content:space-between;margin-top:16px;"><h3>Итого: ${t.toFixed(1)} TON</h3><button class="btn btn-primary" onclick="checkout()">Оплатить</button></div></div>`; } h += `</div>`; c.innerHTML = h; }
+        function removeFromCart(cid) { const u = getUser(); if (!u) return; const carts = g(CA); carts[u.login] = carts[u.login].filter(i => i.cartId !== cid); s(CA, carts); updateUI(); render(); }
+        function checkout() { const u = getUser(); if (!u) return; const cart = g(CA)[u.login] || []; if (!cart.length) return alert('Пусто'); const total = cart.reduce((s, i) => s + (i.discountedPrice || parseFloat(getDiscountedPrice(i.price))), 0); if (u.balance < total) return alert('Недостаточно TON'); const users = g(US); const idx = users.findIndex(x => x.login === u.login); users[idx].balance -= total; s(US, users); const hist = g(HI); if (!hist[u.login]) hist[u.login] = []; cart.forEach(i => { let key = i.type === 'key' ? 'STEAM-' + Math.random().toString(36).substring(2, 8).toUpperCase() : null; hist[u.login].push({ title: i.title, price: i.discountedPrice || parseFloat(getDiscountedPrice(i.price)), date: new Date().toLocaleString(), key, type: i.type }); }); s(HI, hist); g(CA)[u.login] = []; s(CA, g(CA)); u.balance = users[idx].balance; setUser(u); updateUI(); alert('✅ Оплачено со скидкой 15%!'); navigate('profile'); }
+        function sendSupportMessage() { const n = document.getElementById('supportName').value.trim(); const m = document.getElementById('supportMessage').value.trim(); const d = document.getElementById('supportAnswer'); if (!n || !m) { d.textContent = 'Заполните'; return; } const t = g(ST); t.push({ id: Date.now(), name: n, message: m, date: new Date().toLocaleString(), status: 'open', reply: '' }); s(ST, t); d.textContent = '✅ Отправлено'; }
+        function renderProfile(c) { const u = getUser(); if (!u) { c.innerHTML = '<div class="card"><h3>Войдите</h3></div>'; return; } const hist = (g(HI)[u.login] || []).slice().reverse(); c.innerHTML = `<div class="products-area"><div class="card"><h3>${u.login}</h3><p>Баланс: <strong style="color:var(--ton);">${u.balance.toFixed(1)} TON</strong></p><h4>История</h4>${hist.length ? hist.map(h => `<div style="background:var(--bg);padding:12px;border-radius:8px;margin-bottom:8px;"><strong>${h.title}</strong> — ${h.price} TON | ${h.date}${h.key ? `<br><span style="color:#10b981;">Ключ: ${h.key}</span>` : ''}</div>`).join('') : '<p class="text-secondary">Покупок нет</p>'}</div></div>`; }
+        function renderAdmin(c) { const u = getUser(); if (!u || u.role !== 'admin') { c.innerHTML = '<div class="card"><h3>Доступ запрещён</h3></div>'; return; } const pd = g(PD); const tk = g(ST); const users = g(US); let h = `<div class="products-area"><div class="card"><h3>Админ</h3><p>${u.login}</p></div><div class="card"><h3>Депозиты (${pd.filter(d=>!d.reviewed).length} новых)</h3>`; if (!pd.length) h += '<p class="text-secondary">Нет</p>'; else pd.slice().reverse().forEach((d, i) => { const oi = pd.length - 1 - i; h += `<div class="deposit-item"><div><strong>${d.user}</strong> — ${d.amount} TON<br>${d.txHash.substring(0,20)}...<br>${d.date}<span style="color:${d.confirmed?'var(--green)':'var(--warning)'};">${d.confirmed?'✅':'⏳'}</span></div>${!d.confirmed?`<div style="display:flex;gap:8px;"><button class="btn btn-primary" onclick="approveDeposit(${oi})">Подтвердить</button><button class="btn btn-danger" onclick="rejectDeposit(${oi})">Отклонить</button></div>`:''}</div>`; }); h += `</div><div class="card"><h3>Поддержка (${tk.filter(t=>t.status==='open').length} открыто)</h3>`; if (!tk.length) h += '<p class="text-secondary">Нет</p>'; else tk.slice().reverse().forEach((t, i) => { const oi = tk.length - 1 - i; h += `<div class="support-item"><div><strong>${t.name}</strong> (${t.date})<p>${t.message}</p>${t.reply?`<p style="color:var(--green);">↳ ${t.reply}</p>`:''}</div>${t.status==='open'?`<div style="display:flex;gap:8px;margin-top:8px;"><input class="input" id="replyInput${oi}" placeholder="Ответ..."><button class="btn btn-primary" onclick="replyToTicket(${oi})">Ответить</button></div>`:''}</div>`; }); h += `</div></div>`; c.innerHTML = h; }
+        function approveDeposit(i) { const pd = g(PD); const d = pd[i]; if (!d || d.confirmed) return; d.confirmed = true; d.reviewed = true; s(PD, pd); const users = g(US); const ui = users.findIndex(x => x.login === d.user); if (ui !== -1) { users[ui].balance += d.amount; s(US, users); } const cu = getUser(); if (cu && cu.login === d.user) { cu.balance += d.amount; setUser(cu); updateUI(); } alert('✅ Подтверждено'); render(); }
+        function rejectDeposit(i) { const pd = g(PD); pd[i].reviewed = true; pd[i].confirmed = false; s(PD, pd); alert('❌ Отклонено'); render(); }
+        function replyToTicket(i) { const inp = document.getElementById(`replyInput${i}`); if (!inp) return; const r = inp.value.trim(); if (!r) return alert('Введите ответ'); const tk = g(ST); tk[i].reply = r; tk[i].status = 'closed'; s(ST, tk); alert('✅ Отвечено'); render(); }
+
+        updateUI(); navigate('market');
+    </script>
+</body>
+</html>
